@@ -34,7 +34,7 @@ window.onerror=function(msg,src,line){setLoadMsg("Error: "+msg);return false;};
 setTimeout(function(){var e=document.getElementById("loading");if(e&&!e.classList.contains("hide"))setLoadMsg("時間がかかっています。Wi-Fiを確認してください。");},20000);
 if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("/sapix-support/sw.js").catch(()=>{});}
 
-const CURRENT_VERSION = '20261029-071';
+const CURRENT_VERSION = '20261030-072';
 async function checkForUpdate(){if(!navigator.onLine)return;try{const res=await fetch('/',{cache:'no-store'});const text=await res.text();const m=text.match(/CURRENT_VERSION = '([^']+)'/);if(m&&m[1]&&m[1]!==CURRENT_VERSION)showUpdateBanner();}catch(e){}}
 function showUpdateBanner(){if(document.getElementById('update-banner'))return;const b=document.createElement('div');b.id='update-banner';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:linear-gradient(135deg,#059669,#0d9488);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;font-family:-apple-system,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.3);';b.innerHTML='<div style="color:white;font-size:13px;font-weight:700">🆕 新しいバージョンがあります</div><button id="update-btn" style="background:white;color:#059669;border:none;padding:7px 16px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;">今すぐ更新</button>';document.body.prepend(b);document.getElementById('update-btn').addEventListener('click',async()=>{const btn=document.getElementById('update-btn');btn.textContent='更新中...';btn.disabled=true;try{if('serviceWorker'in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));}const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}catch(e){}window.location.reload(true);});}
 setTimeout(checkForUpdate,3000);
@@ -10399,12 +10399,15 @@ const YEARLY_SCHOOLS = {
   aoyama: {name:"青山学院中等部", years:10, color:"#f472b6",
     subj:[{id:"math",label:"算",max:100},{id:"japanese",label:"国",max:100},{id:"science",label:"理",max:50},{id:"social",label:"社",max:50}],
     officialMin:{2026:183, 2025:188}, minNote:"2026年度(183)・2025年度(188)は学校公式サイトの女子の数値です。"},
+  tohodai: {name:"東邦大学付属東邦中学校（前期）", years:4, color:"#34d399",
+    subj:[{id:"math",label:"算",max:100},{id:"japanese",label:"国",max:100},{id:"science",label:"理",max:100},{id:"social",label:"社",max:100}],
+    officialMin:{}, minNote:"前期入試は国・算・社・理 各100点の400点満点（各45分）です。後期は国算各100点・社理各50点の300点満点なので、後期を解いた場合は科目の満点を書きかえてください。合格最低点は有名中入試問題集などの数値を入力してください。"},
   kaichinihonbashi: {name:"開智日本橋学園中学校", years:4, color:"#38bdf8",
-    subj:[{id:"math",label:"算",max:100},{id:"japanese",label:"国",max:100},{id:"science",label:"理",max:50},{id:"social",label:"社",max:50}],
-    officialMin:{}, minNote:"合格最低点は回次により異なります。有名中入試問題集などの数値を入力してください。"},
+    subj:[{id:"math",label:"算",max:120},{id:"japanese",label:"国",max:100},{id:"science",label:"理",max:50},{id:"social",label:"社",max:50}],
+    officialMin:{}, minNote:"4科は国100・算120・理社各50の320点満点です。合格最低点は回次により異なります。"},
   kaichi: {name:"開智中学校・開智所沢中等教育学校", years:4, color:"#a78bfa",
-    subj:[{id:"math",label:"算",max:100},{id:"japanese",label:"国",max:100},{id:"science",label:"理",max:50},{id:"social",label:"社",max:50}],
-    officialMin:{}, minNote:"合格最低点は回次により異なります。有名中入試問題集などの数値を入力してください。"},
+    subj:[{id:"math",label:"算",max:120},{id:"japanese",label:"国",max:100},{id:"science",label:"理",max:60},{id:"social",label:"社",max:60}],
+    officialMin:{}, minNote:"1月入試の4科は国100・算120・理社各60の340点満点です。合格最低点は回次により異なります。"},
 };
 
 const [records, setRecords] = React.useState({});
