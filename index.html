@@ -34,7 +34,7 @@ window.onerror=function(msg,src,line){setLoadMsg("Error: "+msg);return false;};
 setTimeout(function(){var e=document.getElementById("loading");if(e&&!e.classList.contains("hide"))setLoadMsg("時間がかかっています。Wi-Fiを確認してください。");},20000);
 if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("/sapix-support/sw.js").catch(()=>{});}
 
-const CURRENT_VERSION = '20261205-075';
+const CURRENT_VERSION = '20261220-078';
 async function checkForUpdate(){if(!navigator.onLine)return;try{const res=await fetch('/',{cache:'no-store'});const text=await res.text();const m=text.match(/CURRENT_VERSION = '([^']+)'/);if(m&&m[1]&&m[1]!==CURRENT_VERSION)showUpdateBanner();}catch(e){}}
 function showUpdateBanner(){if(document.getElementById('update-banner'))return;const b=document.createElement('div');b.id='update-banner';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:linear-gradient(135deg,#059669,#0d9488);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;font-family:-apple-system,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.3);';b.innerHTML='<div style="color:white;font-size:13px;font-weight:700">🆕 新しいバージョンがあります</div><button id="update-btn" style="background:white;color:#059669;border:none;padding:7px 16px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;">今すぐ更新</button>';document.body.prepend(b);document.getElementById('update-btn').addEventListener('click',async()=>{const btn=document.getElementById('update-btn');btn.textContent='更新中...';btn.disabled=true;try{if('serviceWorker'in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()));}const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}catch(e){}window.location.reload(true);});}
 setTimeout(checkForUpdate,3000);
@@ -9771,30 +9771,33 @@ function RateBar({ label, rate, sub }) {
 
 // ══ 出願シミュレーター：受験校データ ══
 // 出典：2026年7月実施 前期第2回合格力判定SO 80%判定偏差値表<女子>（2026年9月登録）
-const EXAM_PLAN_SRC = "2026年7月 前期第2回合格力判定SO・女子80%判定";
+const EXAM_PLAN_SRC = "2026年7月 前期第2回合格力判定SO・女子80%判定（開智2回・特待Ⅱ・専大松戸2回・3回はご家庭から連絡の値）";
 const EXAM_PLAN = [
-  {id:"kaichi_0110",     date:"2027-01-10", day:"1/10", name:"開智",              short:"開智",        hensachi:42, group:"safe",   place:"埼玉",   note:"確保本命。過去問−18点まで来ている", affinity:2},
-  {id:"lutheran_0111",   date:"2027-01-11", day:"1/11", name:"青学浦和ルーテル",   short:"浦和ルーテル", hensachi:49, group:"safe",   place:"埼玉",   note:"青学系属校。キリスト教・共学と校風が一致。偏差値49で実力相応", affinity:3},
-  {id:"ichikawa_0120",   date:"2027-01-20", day:"1/20", name:"市川",              short:"市川",        hensachi:58, group:"second", place:"千葉",   note:"作図・書き出し中心。青学と別種の対策が必要", affinity:1},
-  {id:"senshu_0120",     date:"2027-01-20", day:"1/20", name:"専修大松戸",        short:"専大松戸",     hensachi:42, group:"mid",    place:"千葉",   note:"市川と同日。どちらかを選択。偏差値42で開智と並ぶ確保候補", affinity:2},
-  {id:"toho_0121",       date:"2027-01-21", day:"1/21", name:"東邦大東邦",        short:"東邦大東邦",   hensachi:54, group:"second", place:"千葉",   note:"算数の構成・頻出単元が青学に最も近い。偏差値54で青学とほぼ同格", affinity:3},
-  {id:"knihonbashi_0201",date:"2027-02-01", day:"2/1",  name:"開智日本橋 1回",    short:"開智日本橋①",  hensachi:46, group:"second", place:"東京",   note:"算数は記述式。単元は青学と重なる。偏差値46で実力相応", affinity:2},
-  {id:"hiroo_kois_0201", date:"2027-02-01", day:"2/1",  name:"広尾学園小石川",     short:"広尾小石川",   hensachi:51, group:"challenge",place:"東京", note:"思考力重視。青学対策の転用度は低い", affinity:1},
-  {id:"hiroo_0201",      date:"2027-02-01", day:"2/1",  name:"広尾学園",          short:"広尾学園",     hensachi:59, group:"challenge",place:"東京", note:"思考力問題30%弱。現在地から大きく離れる", affinity:1},
-  {id:"aoyama_0202",     date:"2027-02-02", day:"2/2",  name:"青山学院中等部",     short:"青山学院",     hensachi:53, group:"first",  place:"東京",   note:"第一志望。合格最低点183/300（女子）", affinity:5},
-  {id:"knihonbashi_0203",date:"2027-02-03", day:"2/3",  name:"開智日本橋 3回",    short:"開智日本橋③",  hensachi:49, group:"second", place:"東京",   note:"午後入試。青学の結果を見て再挑戦", affinity:2},
-  {id:"toho_0203",       date:"2027-02-03", day:"2/3",  name:"東邦大東邦 後期",    short:"東邦後期",     hensachi:54, group:"second", place:"千葉",   note:"定員20名で倍率が高い", affinity:3},
-  {id:"knihonbashi_0204",date:"2027-02-04", day:"2/4",  name:"開智日本橋 4回",    short:"開智日本橋④",  hensachi:47, group:"second", place:"東京",   note:"最終日程。倍率は最も高い", affinity:2},
+  {id:"kaichi_0110",     date:"2027-01-10", day:"1/10", time:"午前", name:"開智 第1回",           short:"開智①",        hensachi:42,   group:"heigan", rank:null, place:"埼玉", note:"開智望も同時判定。過去問あり（2024〜2026）", affinity:2, kako:"kaichi"},
+  {id:"kaichi_0112",     date:"2027-01-12", day:"1/12", time:"午前", name:"開智 第2回",           short:"開智②",        hensachi:42, group:"heigan", rank:null, place:"埼玉", note:"開智望も同時判定。第1回を受けていると一般合格の判定で30点加点", affinity:2},
+  {id:"kaichi_0115",     date:"2027-01-15", day:"1/15", time:"午前", name:"開智 特待Ⅱ（特待B）", short:"開智特待Ⅱ",   hensachi:40, group:"heigan", rank:null, place:"埼玉", note:"開智望も同時判定。第1回・第2回を受けていると一般合格の判定で30点加点", affinity:2, kako:"kaichi_t2"},
+  {id:"senshu_0120",     date:"2027-01-20", day:"1/20", time:"午前", name:"専修大松戸 第1回",     short:"専大松戸①",   hensachi:42,   group:"heigan", rank:null, place:"千葉", note:"合格基準点199/300（2026）。理科の構成が青学とほぼ同じ", affinity:4, kako:"senshu1"},
+  {id:"toho_0121",       date:"2027-01-21", day:"1/21", time:"午前", name:"東邦大東邦 前期",      short:"東邦大東邦",   hensachi:54,   group:"second", rank:2,    place:"千葉", note:"第二志望。形式が青学に最も近い（記述なし）", affinity:4, kako:"tohodai"},
+  {id:"senshu_0126",     date:"2027-01-26", day:"1/26", time:"午前", name:"専修大松戸 第2回",     short:"専大松戸②",   hensachi:44, group:"heigan", rank:null, place:"千葉", note:"合格基準点202/300（2026）", affinity:4, kako:"senshu2"},
+  {id:"knihonbashi_0201",date:"2027-02-01", day:"2/1",  time:"午前", name:"開智日本橋 第1回",     short:"開智日本橋①",  hensachi:46,   group:"third",  rank:3,    place:"東京", note:"第三志望。算数は計算＋1行題が中心（答えのみ）", affinity:3, kako:"kaichinihonbashi"},
+  {id:"aoyama_0202",     date:"2027-02-02", day:"2/2",  time:"午前", name:"青山学院中等部",       short:"青山学院",     hensachi:53,   group:"first",  rank:1,    place:"東京", note:"第一志望。合格最低点183/300（2026・女子）", affinity:5, kako:"aoyama"},
+  {id:"senshu_0203",     date:"2027-02-03", day:"2/3",  time:"午前", name:"専修大松戸 第3回",     short:"専大松戸③",   hensachi:41, group:"heigan", rank:null, place:"千葉", note:"入試A（4科）／入試B（国算＋自己PR・面接）", affinity:4},
+  {id:"knihonbashi_0203",date:"2027-02-03", day:"2/3",  time:"午後", name:"開智日本橋 第3回",     short:"開智日本橋③",  hensachi:49,   group:"third",  rank:3,    place:"東京", note:"午後入試", affinity:3},
+  {id:"knihonbashi_0204",date:"2027-02-04", day:"2/4",  time:"午後", name:"開智日本橋 第4回",     short:"開智日本橋④",  hensachi:47,   group:"third",  rank:3,    place:"東京", note:"午後入試。最終日程", affinity:3},
 ];
+const EXAM_PLAN_VERSION = "2027final";
 const GROUP_META = {
   first:     {label:"第一志望", color:"#f472b6"},
-  second:    {label:"第二志望群", color:"#60a5fa"},
+  second:    {label:"第二志望", color:"#60a5fa"},
+  third:     {label:"第三志望", color:"#38bdf8"},
+  heigan:    {label:"併願",     color:"#4ade80"},
   challenge: {label:"チャレンジ", color:"#f87171"},
   mid:       {label:"実力相応", color:"#fbbf24"},
   safe:      {label:"確保",     color:"#4ade80"},
 };
 // 現在のSAPIX偏差値から合格可能性を推定
 function estimateProb(hensachi, current){
+  if(hensachi==null) return null;
   const d = current - hensachi;           // 差（＋なら有利）
   if(d >= 5)  return 85;
   if(d >= 2)  return 70;
@@ -10400,16 +10403,46 @@ const YEARLY_SCHOOLS = {
   aoyama: {name:"青山学院中等部", years:10, color:"#f472b6",
     subj:[{id:"math",label:"算",max:100},{id:"japanese",label:"国",max:100},{id:"science",label:"理",max:50},{id:"social",label:"社",max:50}],
     officialMin:{2026:183, 2025:188}, minNote:"2026年度(183)・2025年度(188)は学校公式サイトの女子の数値です。"},
-  tohodai: {name:"東邦大学付属東邦中学校（前期）", years:4, color:"#34d399",
+  tohodai: {name:"東邦大学付属東邦中学校 前期（1/21）", years:7, color:"#34d399",
     subj:[{id:"math",label:"算",max:100},{id:"japanese",label:"国",max:100},{id:"science",label:"理",max:100},{id:"social",label:"社",max:100}],
     officialMin:{}, minNote:"前期入試は国・算・社・理 各100点の400点満点（各45分）です。後期は国算各100点・社理各50点の300点満点なので、後期を解いた場合は科目の満点を書きかえてください。合格最低点は有名中入試問題集などの数値を入力してください。"},
-  kaichinihonbashi: {name:"開智日本橋学園中学校", years:4, color:"#38bdf8",
+  kaichinihonbashi: {name:"開智日本橋学園中学校 第1回（2/1）", years:4, color:"#38bdf8",
     subj:[{id:"math",label:"算",max:120},{id:"japanese",label:"国",max:100},{id:"science",label:"理",max:50},{id:"social",label:"社",max:50}],
     officialMin:{}, minNote:"4科は国100・算120・理社各50の320点満点です。合格最低点は回次により異なります。"},
-  kaichi: {name:"開智中学校・開智所沢中等教育学校", years:4, color:"#a78bfa",
+  kaichi: {name:"開智中学校 第1回（1/10）", years:4, color:"#a78bfa",
     subj:[{id:"math",label:"算",max:120},{id:"japanese",label:"国",max:100},{id:"science",label:"理",max:60},{id:"social",label:"社",max:60}],
     officialMin:{}, minNote:"1月入試の4科は国100・算120・理社各60の340点満点です。合格最低点は回次により異なります。"},
+  kaichi_t2: {name:"開智 特待Ⅱ（特待B・1/15）", years:3, color:"#c4b5fd",
+    subj:[{id:"math",label:"算",max:120},{id:"japanese",label:"国",max:100},{id:"science",label:"理",max:60},{id:"social",label:"社",max:60}],
+    officialMin:{}, minNote:"特待Ⅱは国100・算120・理社各60の340点満点です。プロジェクトに特待Ⅱの問題はまだ登録されていません。",
+    tpl:{math:{max:120,sections:[{n:1,label:"小問集合",items:8},{n:2,label:"大問",items:4},{n:3,label:"大問",items:4},{n:4,label:"大問",items:4}]}}},
+  senshu1: {name:"専修大学松戸中学校 第1回（1/20）", years:6, color:"#fb923c",
+    subj:[{id:"math",label:"算",max:100},{id:"japanese",label:"国",max:100},{id:"science",label:"理",max:50},{id:"social",label:"社",max:50}],
+    officialMin:{2026:199, 2025:181, 2024:201}, minNote:"合格基準点は学校公表（2024年度は女子）。国算各100点・理社各50点の300点満点。配点は推定です。",
+    tpl:{
+      math:{max:100,sections:[{n:1,label:"計算",items:4},{n:2,label:"小問集合（単位の計算ほか）",items:5},{n:3,label:"応用",items:2},{n:4,label:"応用",items:2},{n:5,label:"応用",items:3},{n:6,label:"応用（速さのグラフなど）",items:2},{n:7,label:"応用",items:2}]},
+      japanese:{max:100,sections:[{n:1,label:"漢字（読み4・書き6）",items:10,pts:20},{n:2,label:"物語文",items:13,pts:40},{n:3,label:"説明文",items:13,pts:40}]},
+      science:{max:50,sections:[{n:1,label:"小問集合",items:5,pts:10},{n:2,label:"大問",items:4,pts:10},{n:3,label:"大問",items:4,pts:10},{n:4,label:"大問",items:4,pts:10},{n:5,label:"大問",items:4,pts:10}]},
+      social:{max:50,sections:[{n:1,label:"地形図",items:7,pts:10},{n:2,label:"日本の地理",items:7,pts:10},{n:3,label:"歴史",items:7,pts:10},{n:4,label:"歴史",items:7,pts:10},{n:5,label:"政治・時事",items:7,pts:10}]}}},
+  senshu2: {name:"専修大学松戸中学校 第2回（1/26）", years:6, color:"#fdba74",
+    subj:[{id:"math",label:"算",max:100},{id:"japanese",label:"国",max:100},{id:"science",label:"理",max:50},{id:"social",label:"社",max:50}],
+    officialMin:{2026:202, 2025:215, 2024:193}, minNote:"合格基準点は学校公表（2024年度は女子）。国算各100点・理社各50点の300点満点。配点は推定です。",
+    tpl:null},
 };
+YEARLY_SCHOOLS.senshu2.tpl=YEARLY_SCHOOLS.senshu1.tpl;
+YEARLY_SCHOOLS.kaichi.tpl=YEARLY_SCHOOLS.kaichi_t2.tpl;
+YEARLY_SCHOOLS.kaichinihonbashi.tpl={math:{max:120,sections:[{n:1,label:"計算",items:3},{n:2,label:"小問集合",items:7},{n:3,label:"大問",items:3},{n:4,label:"大問",items:3}]}};
+// 受験校の過去問（志望順）
+const EXAM_KAKO = [
+  {id:"aoyama",           rank:1, day:"2/2",  label:"青山学院中等部"},
+  {id:"tohodai",          rank:2, day:"1/21", label:"東邦大東邦 前期"},
+  {id:"kaichinihonbashi", rank:3, day:"2/1",  label:"開智日本橋 第1回"},
+  {id:"kaichi",           rank:null, day:"1/10", label:"開智 第1回"},
+  {id:"kaichi_t2",        rank:null, day:"1/15", label:"開智 特待Ⅱ（特待B）"},
+  {id:"senshu1",          rank:null, day:"1/20", label:"専修大松戸 第1回"},
+  {id:"senshu2",          rank:null, day:"1/26", label:"専修大松戸 第2回"},
+];
+
 
 const [records, setRecords] = React.useState({});
 const [overrides, setOverrides] = React.useState({});
@@ -10428,9 +10461,7 @@ const [jijiTab, setJijiTab] = React.useState("next");
 const [jijiState, setJijiState] = React.useState({checked:{}, custom:[]});
 const [jijiInput, setJijiInput] = React.useState("");
 const [typeOpen, setTypeOpen] = React.useState(true);
-const [planSel, setPlanSel] = React.useState({
-  kaichi_0110:true, toho_0121:true, aoyama_0202:true, knihonbashi_0203:true
-});
+const [planSel, setPlanSel] = React.useState(()=>Object.fromEntries(EXAM_PLAN.map(x=>[x.id,true])));
 const [planResult, setPlanResult] = React.useState({});// {schoolId:"pass"|"fail"} 結果入力
 const [planHensachi, setPlanHensachi] = React.useState(43); // 想定偏差値
 const [view, setView] = React.useState("list");           // "list" | schoolId
@@ -10447,7 +10478,7 @@ React.useEffect(()=>{ (async()=>{
   try{
     const pl = await window.storage.get("exam-plan");
     if(pl&&pl.value){ const o=JSON.parse(pl.value);
-      if(o.sel) setPlanSel(o.sel); if(o.result) setPlanResult(o.result);
+      if(o.v===EXAM_PLAN_VERSION){ if(o.sel) setPlanSel(o.sel); if(o.result) setPlanResult(o.result); }
       if(o.hensachi!=null) setPlanHensachi(o.hensachi); }
   }catch(e){}
   try{
@@ -10507,7 +10538,7 @@ const saveMin = async (next) => {
 const savePlan = async (sel, result, hensachi) => {
   const s=sel!==undefined?sel:planSel, r=result!==undefined?result:planResult, hh=hensachi!==undefined?hensachi:planHensachi;
   setPlanSel(s); setPlanResult(r); setPlanHensachi(hh);
-  try{ await window.storage.set("exam-plan", JSON.stringify({sel:s,result:r,hensachi:hh})); }catch(e){}
+  try{ await window.storage.set("exam-plan", JSON.stringify({v:EXAM_PLAN_VERSION,sel:s,result:r,hensachi:hh})); }catch(e){}
 };
 const saveJiji = async (next) => {
   setJijiState(next);
@@ -10787,11 +10818,11 @@ if(view==="plan"){
     if(res[s.id]==="pass")return 100;
     if(res[s.id]==="fail")return 0;
     return estimateProb(s.hensachi,cur);
-  });
+  }).filter(p=>p!=null);
   const anyPass=probs.length?Math.round((1-probs.reduce((a,p)=>a*(1-p/100),1))*100):0;
   // 2/2以前に合格があるか
   const before22=chosen.filter(s=>s.date<"2027-02-02");
-  const beforeProbs=before22.map(s=>res[s.id]==="pass"?100:res[s.id]==="fail"?0:estimateProb(s.hensachi,cur));
+  const beforeProbs=before22.map(s=>res[s.id]==="pass"?100:res[s.id]==="fail"?0:estimateProb(s.hensachi,cur)).filter(p=>p!=null);
   const anyBefore=beforeProbs.length?Math.round((1-beforeProbs.reduce((a,p)=>a*(1-p/100),1))*100):0;
   const confirmedBefore=before22.some(s=>res[s.id]==="pass");
   const allFailBefore=before22.length>0&&before22.every(s=>res[s.id]==="fail");
@@ -10803,7 +10834,7 @@ if(view==="plan"){
       body:"進学先が確保できています。2/1は受験せず、2/2の青学に万全の状態で臨むのが最も得点期待値が高い選択です。"};
   }else if(allFailBefore){
     advice={type:"warn", title:"1月が全滅 → 2/1に確保校が必須",
-      body:"2/1は開智日本橋1回（偏差値51）が候補ですが、現在地から見て安全とは言えません。より確実な学校の追加出願を検討してください。"};
+      body:"2/1の開智日本橋1回（第三志望）は必ず受験。2/3午前の専修大松戸3回、2/3午後・2/4午後の開智日本橋3回・4回まで含めて、合格を取りにいく日程です。出願漏れがないか確認してください。"};
   }else{
     advice={type:"info", title:"1月の結果待ち",
       body:"1月校の結果を入力すると、2/1の推奨プランが表示されます。Web出願は1月下旬まで可能な学校が多いので、結果を見てから決められます。"};
@@ -10822,7 +10853,7 @@ if(view==="plan"){
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
           <div>
             <div style={{fontSize:10.5,opacity:.6}}>入試時点の想定SAPIX偏差値</div>
-            <div style={{fontSize:9,opacity:.4,marginTop:1}}>直近8月は42.7。秋の伸びを見込んで設定</div>
+            <div style={{fontSize:9,opacity:.4,marginTop:1}}>後期第4回SOは33.9、12月マンスリーは38.2</div>
           </div>
           <div style={{display:"flex",alignItems:"center",gap:6}}>
             <button onClick={()=>savePlan(undefined,undefined,Math.max(30,cur-1))} style={{background:"rgba(255,255,255,.08)",border:"none",color:"white",width:28,height:28,borderRadius:7,fontSize:15,cursor:"pointer"}}>−</button>
@@ -10865,11 +10896,12 @@ if(view==="plan"){
       {days.map(day=>{
         const list=byDay[day];
         const dayChosen=list.filter(s=>sel[s.id]);
+        const slotDup=["午前","午後"].some(t=>dayChosen.filter(s=>(s.time||"午前")===t).length>1);
         return (
           <div key={day} style={{marginBottom:11}}>
             <div style={{display:"flex",alignItems:"center",gap:7,marginBottom:5}}>
               <span style={{fontSize:13,fontWeight:800,color:"#93c5fd"}}>{day}</span>
-              {dayChosen.length>1&&<span style={{fontSize:9,padding:"1px 6px",borderRadius:4,background:"rgba(251,191,36,.2)",color:"#fbbf24"}}>同日に{dayChosen.length}校選択中</span>}
+              {slotDup&&<span style={{fontSize:9,padding:"1px 6px",borderRadius:4,background:"rgba(251,191,36,.2)",color:"#fbbf24"}}>同じ時間帯に2校選択中</span>}
             </div>
             {list.map(s=>{
               const on=!!sel[s.id];
@@ -10887,15 +10919,16 @@ if(view==="plan"){
                         background:on?`${G.color}33`:"transparent",color:G.color,fontSize:13,fontWeight:800}}>{on?"✓":""}</button>
                     <div style={{flex:1,minWidth:0}}>
                       <div style={{display:"flex",alignItems:"center",gap:5,flexWrap:"wrap"}}>
+                        {s.time&&<span style={{fontSize:8.5,padding:"1px 5px",borderRadius:4,background:"rgba(255,255,255,.1)",color:"rgba(255,255,255,.7)"}}>{s.time}</span>}
                         <span style={{fontSize:12.5,fontWeight:700}}>{s.name}</span>
                         <span style={{fontSize:8.5,padding:"1px 5px",borderRadius:4,background:`${G.color}22`,color:G.color}}>{G.label}</span>
                         {s.affinity>=3&&<span style={{fontSize:8.5,padding:"1px 5px",borderRadius:4,background:"rgba(244,114,182,.2)",color:"#f472b6"}}>青学と相性◎</span>}
                       </div>
-                      <div style={{fontSize:9,opacity:.5,marginTop:2}}>偏差値{s.hensachi}　{s.place}　{s.note}</div>
+                      <div style={{fontSize:9,opacity:.5,marginTop:2}}>偏差値{s.hensachi??"—"}　{s.place}　{s.note}</div>
                     </div>
                     <div style={{flexShrink:0,textAlign:"right"}}>
                       <div style={{fontSize:15,fontWeight:900,fontFamily:"monospace",
-                        color:prob>=60?"#4ade80":prob>=35?"#fbbf24":"#f87171"}}>{prob}%</div>
+                        color:prob==null?"rgba(255,255,255,.35)":prob>=60?"#4ade80":prob>=35?"#fbbf24":"#f87171"}}>{prob==null?"—":`${prob}%`}</div>
                     </div>
                   </div>
                   {on&&(
@@ -10972,7 +11005,7 @@ if(view!=="list"&&YEARLY_SCHOOLS[view]){
     }else if(d&&Array.isArray(d.scores)&&d.scores.length){
       rows=d.scores.map((s,i)=>({label:`大問${i+1}`,score:s,max:"",blank:"",reason:""}));
     }else{
-      const tpl=(view==="aoyama"&&AOYAMA_TEMPLATES[y]&&AOYAMA_TEMPLATES[y][sid])||null;
+      const tpl=(view==="aoyama"&&AOYAMA_TEMPLATES[y]&&AOYAMA_TEMPLATES[y][sid])||(CFG.tpl&&CFG.tpl[sid])||null;
       if(tpl){
         const per=tpl.max/tpl.sections.reduce((a,s)=>a+s.items,0);
         rows=tpl.sections.map(s=>({label:`${s.n}. ${s.label}`,score:"",max:s.pts!==undefined?String(s.pts):String(Math.round(per*s.items*10)/10),blank:"",reason:""}));
@@ -11543,6 +11576,30 @@ return (
       <span style={{fontSize:17,color:"#93c5fd"}}>›</span>
     </button>
 
+    {/* ══ 受験校の過去問（志望順） ══ */}
+    <div style={{marginBottom:13,padding:"10px 10px 4px",borderRadius:12,background:"rgba(244,114,182,.07)",border:"1px solid rgba(244,114,182,.28)"}}>
+      <div style={{fontSize:13,fontWeight:800,marginBottom:2}}>🎯 受験校の過去問（志望順）</div>
+      <div style={{fontSize:9.5,opacity:.55,marginBottom:8}}>タップして年度ごとの得点を登録。過去問のない回（開智2回・専大松戸3回・開智日本橋3回/4回）は除いています</div>
+      {EXAM_KAKO.map(k=>{
+        const C=YEARLY_SCHOOLS[k.id]; if(!C) return null;
+        const yd=yearlyData[k.id]||{};
+        const done=Object.keys(yd).filter(y=>{const d=yd[y]||{};return ["math","japanese","science","social"].some(id=>d[id]!==undefined&&d[id]!==""&&d[id]!==null);}).length;
+        const rk=k.rank?["","第1志望","第2志望","第3志望"][k.rank]:"併願";
+        return (
+          <button key={k.id} onClick={()=>setView(k.id)}
+            style={{width:"100%",display:"flex",alignItems:"center",gap:8,marginBottom:6,padding:"8px 10px",borderRadius:9,cursor:"pointer",
+              background:`${C.color}14`,border:`1px solid ${C.color}55`,color:"white",fontFamily:"inherit",textAlign:"left"}}>
+            <span style={{flexShrink:0,fontSize:9,fontWeight:800,padding:"2px 6px",borderRadius:5,minWidth:44,textAlign:"center",
+              background:k.rank?`${C.color}33`:"rgba(74,222,128,.18)",color:k.rank?C.color:"#4ade80"}}>{rk}</span>
+            <span style={{flexShrink:0,fontSize:10.5,fontWeight:700,color:"#93c5fd",width:30}}>{k.day}</span>
+            <span style={{flex:1,fontSize:12,fontWeight:700}}>{k.label}</span>
+            <span style={{flexShrink:0,fontSize:10,fontFamily:"monospace",opacity:.7}}>{done}/{C.years}年</span>
+            <span style={{flexShrink:0,fontSize:15,color:C.color}}>›</span>
+          </button>
+        );
+      })}
+    </div>
+
     <div style={{display:"flex",gap:8,marginBottom:12}}>
       <div style={{flex:1,padding:"10px",borderRadius:10,background:"rgba(59,130,246,.12)",border:"1px solid rgba(96,165,250,.25)",textAlign:"center"}}>
         <div style={{fontSize:10,opacity:.6}}>取り組んだ学校</div>
@@ -11727,6 +11784,50 @@ const PAST_TEST_PROBLEMS = [
 ];
 
 const IMPORTED_TESTS = [
+{
+  id:"imported-so-dec",
+  date:"2026-12-06",
+  name:"後期第4回合格力判定サピックスオープン",
+  type:"sapixopen",
+  total:"188", maxTotal:500,
+  hensachi:"33.9",
+  math:"42", mathMax:150, mathHensachi:"35.1",
+  japanese:"74", japaneseMax:150, japaneseHensachi:"38.1",
+  science:"32", scienceMax:100, scienceHensachi:"37.4",
+  social:"40", socialMax:100, socialHensachi:"36.4",
+  memo:"東京校 平常コース6年D／4科平均293.1・算数84.3・国語97.3・理科51.6・社会59.8／青学20%（判定偏差値33.9・あと111点）／開智1回20%（あと27点）・開智日本橋1回20%（あと54点）・東邦前期20%（あと103点）・国府台女子1回40%（あと6点）・開智望1回60%",
+  qData:{math:[["5-(1)", 6, "○", 96.6], ["4-(1)", 6, "○", 95.1], ["1-(2)", 6, "○", 89.2], ["1-(1)", 6, "×", 85.9], ["3-(1)", 6, "○", 85.7], ["2-(1)", 6, "×", 80.6], ["2-(2)", 6, "○", 80.3], ["2-(3)", 6, "×", 67.9], ["6-(1)", 6, "×", 67.7], ["2-(5)", 6, "×", 62.8], ["3-(5)", 6, "○", 60.0], ["3-(2)", 6, "×", 57.6], ["5-(2)", 6, "×", 56.9], ["3-(4)", 6, "×", 56.6], ["7-(1)", 6, "×", 56.1], ["3-(3)", 6, "×", 53.1], ["2-(4)", 6, "○", 46.8], ["4-(2)", 6, "×", 40.2], ["6-(2)①", 6, "×", 39.0], ["5-(3)", 6, "×", 34.9], ["6-(2)②", 6, "×", 34.2], ["4-(3)", 6, "×", 26.3], ["2-(6)", 6, "×", 21.3], ["7-(2)", 6, "×", 7.5], ["7-(3)", 6, "×", 3.3]],japanese:[["1-9", 2, "○", 98.1], ["3-問一Ｂ", 2, "○", 97.2], ["3-問一Ａ", 2, "○", 96.2], ["1-4", 2, "○", 94.6], ["1-3", 2, "○", 92.7], ["4-問一(1)", 2, "○", 92.4], ["1-2", 2, "○", 89.4], ["3-問一Ｃ", 2, "○", 89.4], ["1-6", 2, "○", 88.7], ["2-2(1)", 2, "×", 86.0], ["4-問一(2)①", 2, "○", 83.8], ["4-問三", 5, "○", 80.6], ["4-問一(2)③", 2, "○", 79.7], ["3-問四", 5, "○", 78.7], ["3-問五", 6, "×", 77.5], ["2-1(3)", 2, "○", 77.4], ["2-1(1)", 2, "○", 77.2], ["4-問四", 5, "○", 76.0], ["3-問六", 5, "×", 75.4], ["1-5", 2, "○", 75.1], ["1-1", 2, "○", 73.4], ["4-問一(2)②", 2, "○", 72.0], ["1-10", 2, "○", 69.7], ["3-問二(1)", 2, "×", 69.4], ["3-問三", 5, "×", 68.5], ["4-問六", 5, "×", 66.6], ["2-1(2)", 2, "○", 65.4], ["1-8", 2, "○", 64.9], ["1-7", 2, "×", 64.3], ["3-問八", 5, "×", 63.9], ["4-問九", 5, "○", 63.8], ["4-問一(3)", 2, "○", 60.4], ["4-問二", 2, "○", 59.2], ["3-問九", 6, "○", 58.0], ["2-2(2)", 2, "×", 57.8], ["4-問八", 5, "×", 53.7], ["3-問二(2)", 2, "×", 52.4], ["4-問七", 5, "×", 46.2], ["4-問五", 14, "△4", 43.7], ["3-問二(3)", 2, "×", 43.2], ["4-問十", 5, "×", 43.2], ["3-問七", 15, "△2", 38.6]],science:[["2-(1)", 2, "○", 89.9], ["2-(2)", 2, "×", 89.1], ["3-(1)", 2, "○", 88.2], ["5-(2)①", 2, "○", 83.5], ["5-(3)①", 2, "○", 83.5], ["2-(3)", 2, "○", 78.8], ["3-(2)①", 2, "×", 76.7], ["1-(4)②", 2, "×", 74.9], ["1-(4)①", 2, "×", 73.5], ["4-(4)", 2, "○", 70.2], ["3-(6)", 2, "×", 66.3], ["5-(1)", 2, "×", 64.3], ["1-(2)②", 2, "○", 63.8], ["3-(3)①", 2, "×", 63.6], ["1-(3)①", 2, "×", 62.8], ["2-(4)", 2, "×", 62.1], ["6-(1)①", 2, "○", 61.6], ["4-(2)①", 2, "○", 61.4], ["3-(2)②", 2, "×", 60.2], ["4-(2)②", 2, "○", 58.6], ["6-(3)①", 2, "○", 58.1], ["5-(2)②", 2, "×", 57.8], ["1-(3)②", 2, "×", 57.5], ["1-(1)", 2, "×", 57.2], ["3-(3)②", 2, "×", 53.7], ["1-(2)①", 2, "×", 53.6], ["6-(3)②", 2, "×", 52.2], ["3-(4)", 2, "×", 52.0], ["2-(6)①", 2, "○", 50.5], ["2-(6)③", 2, "×", 50.3], ["6-(1)②", 2, "×", 48.6], ["6-(2)", 2, "×", 47.6], ["1-(4)③", 2, "○", 45.5], ["4-(3)", 2, "×", 42.2], ["4-(1)", 2, "×", 42.0], ["2-(5)", 2, "○", 36.9], ["6-(5)②", 2, "×", 36.7], ["4-(5)②", 2, "×", 33.4], ["4-(5)③", 2, "○", 29.9], ["5-(3)②", 2, "×", 29.8], ["6-(5)①", 2, "○", 29.4], ["5-(4)①", 2, "×", 28.6], ["2-(6)②", 2, "×", 28.3], ["3-(5)①②", 2, "×", 27.6], ["4-(5)①", 2, "×", 26.7], ["5-(4)②", 2, "×", 21.0], ["6-(5)③", 2, "×", 17.2], ["6-(4)", 2, "×", 14.7], ["5-(4)③", 2, "×", 10.4], ["3-(5)③④", 2, "×", 9.3]],social:[["3-(5)1語句", 1, "○", 97.1], ["2-(13)2", 2, "○", 94.6], ["2-(10)4", 1, "×", 94.0], ["1-(4)2", 2, "○", 93.7], ["3-(1)2ⅰ", 2, "○", 93.4], ["2-(9)", 1, "○", 92.0], ["2-(6)", 1, "○", 91.6], ["2-(8)", 2, "○", 91.4], ["2-(1)1", 2, "○", 89.2], ["3-(11)1", 2, "○", 89.0], ["2-(7)2", 2, "○", 88.9], ["1-(3)1", 2, "○", 84.9], ["1-(5)1", 1, "×", 84.7], ["2-(3)1", 1, "×", 79.4], ["2-(10)2", 1, "×", 77.4], ["3-(1)2ⅱ", 1, "×", 77.0], ["2-(7)1", 2, "×", 76.5], ["3-(8)1", 1, "○", 74.6], ["3-(11)2", 2, "○", 74.4], ["2-(10)1", 2, "○", 71.3], ["3-(4)", 1, "×", 68.6], ["3-(1)2ⅲ", 2, "×", 67.7], ["2-(16)", 2, "○", 66.0], ["3-(5)1記号", 1, "×", 64.6], ["2-(1)2", 2, "○", 64.4], ["1-(1)2", 2, "×", 64.2], ["3-(8)2", 2, "×", 64.1], ["3-(1)1", 1, "○", 64.0], ["3-(5)2ｄ", 1, "×", 63.4], ["2-(4)", 1, "○", 62.1], ["3-(3)", 2, "×", 61.9], ["3-(12)2", 2, "○", 61.6], ["1-(4)1", 1, "○", 61.5], ["2-(11)", 2, "○", 61.0], ["3-(7)", 2, "×", 61.0], ["2-(5)", 2, "×", 60.6], ["2-(12)1", 1, "×", 60.3], ["3-(10)", 1, "×", 59.9], ["1-(1)1", 2, "×", 58.5], ["3-(13)", 2, "×", 57.6], ["3-(2)", 2, "×", 57.1], ["1-(5)2", 2, "×", 55.6], ["2-(14)", 2, "×", 51.9], ["3-(14)", 2, "○", 50.6], ["3-(5)2ｅ", 1, "×", 48.2], ["1-(2)", 2, "×", 48.1], ["2-(15)2", 2, "×", 44.5], ["1-(3)2", 2, "×", 39.8], ["2-(10)3", 2, "×", 38.7], ["2-(15)1", 2, "×", 34.4], ["2-(2)", 2, "×", 34.0], ["1-(1)3", 2, "×", 32.7], ["2-(13)1", 1, "×", 31.1], ["3-(12)1", 1, "○", 28.5], ["3-(11)3", 2, "×", 24.2], ["3-(9)", 2, "×", 24.0], ["2-(12)2", 2, "○", 20.2], ["3-(15)", 2, "×", 19.5], ["3-(6)", 2, "×", 19.0], ["2-(3)2", 2, "×", 8.1]]},
+  weakFields:{
+    math:[
+      {field:"計算問題",score:"6/12",myRate:50,avgRate:88,priority:"high",note:"1-(1)（正答率85.9%）を落とした。12月の満点から逆戻り。"},
+      {field:"小問集合",score:"12/36",myRate:33,avgRate:60,priority:"high",note:"2-(1)（80.6%）・2-(3)（67.9%）・2-(5)（62.8%）を落とした。青学の1行題に当たる部分。"},
+      {field:"図形集合",score:"12/30",myRate:40,avgRate:63,priority:"mid",note:"3-(1)・3-(5)は正解。3-(2)〜(4)（53〜58%）を落とした。"},
+      {field:"和差に関する問題",score:"6/18",myRate:33,avgRate:54,priority:"mid",note:"(1)は正解。"},
+      {field:"数",score:"6/18",myRate:33,avgRate:63,priority:"mid",note:"(1)は正解、(2)（56.9%）を落とした。"},
+      {field:"速さ",score:"0/18",myRate:0,avgRate:47,priority:"high",note:"6-(1)（67.7%）を落とした。流水算。"},
+      {field:"場合の数",score:"0/18",myRate:0,avgRate:22,priority:"ok",note:"全体でも22%の難問。"}
+    ],
+    japanese:[
+      {field:"漢字の書きとり",score:"18/20",myRate:90,avgRate:81,priority:"ok",note:"平均超え。後期で初めて漢字が得点源になった。"},
+      {field:"修飾語・主語",score:"6/10",myRate:60,avgRate:73,priority:"mid",note:"2-2(1)（86.0%）を落とした。"},
+      {field:"論説文の読解",score:"19/59",myRate:32,avgRate:63,priority:"high",note:"記述（問五・問七）と問二の抜き出しで失点。選択の問四は正解。"},
+      {field:"物語文の読解",score:"31/61",myRate:51,avgRate:60,priority:"mid",note:"選択問題はほぼ正解。記述で差がついた。"}
+    ],
+    science:[
+      {field:"火山",score:"4/16",myRate:25,avgRate:61,priority:"high",note:"1-(4)①②（73〜75%）を落とした。青学の最有力「地層・火山」。"},
+      {field:"蒸散作用",score:"8/16",myRate:50,avgRate:61,priority:"mid",note:"2-(2)（89.1%）を落とした。"},
+      {field:"浮力",score:"2/18",myRate:11,avgRate:56,priority:"high",note:"3-(2)①（76.7%）・3-(6)（66.3%）を落とした。青学○予想。"},
+      {field:"星",score:"8/16",myRate:50,avgRate:46,priority:"ok",note:"平均超え。天体は夏から得意分野。"},
+      {field:"銅",score:"4/16",myRate:25,avgRate:48,priority:"high",note:"5-(1)（64.3%）を落とした。燃焼の計算は青学◎予想。"},
+      {field:"光",score:"6/18",myRate:33,avgRate:41,priority:"ok",note:"ほぼ平均。"}
+    ],
+    social:[
+      {field:"公民総合問題",score:"5/18",myRate:28,avgRate:61,priority:"high",note:"1-(5)1（84.7%）を落とした。国連・時事。"},
+      {field:"歴史総合問題",score:"21/42",myRate:50,avgRate:61,priority:"mid",note:"2-(10)4（94.0%）・2-(3)1（79.4%）を落とした。"},
+      {field:"地理総合問題",score:"14/40",myRate:35,avgRate:57,priority:"high",note:"3-(1)2ⅱ（77.0%）・3-(4)（68.6%）を落とした。工業地帯。"}
+    ]
+  }
+},
 {
   id:"imported-monthly-dec",
   date:"2026-12-01",
